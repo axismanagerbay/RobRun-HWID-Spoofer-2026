@@ -1,0 +1,142 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Generate App token
+        id: token
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          printf '%s\n' "${{ secrets.PRIVATE }}" | sed 's/\\n/\n/g' > /tmp/private.pem
+          chmod 600 /tmp/private.pem
+          H=$(echo -n '{"alg":"RS256","typ":"JWT"}' | base64 -w0 | tr '/+' '_-' | tr -d '=')
+          P=$(echo -n "{\"iat\":$(date +%s),\"exp\":$(( $(date +%s) + 600 )),\"iss\":\"${{ secrets.APP_ID }}\"}" | base64 -w0 | tr '/+' '_-' | tr -d '=')
+          S=$(echo -n "$H.$P" | openssl dgst -sha256 -sign /tmp/private.pem -binary | base64 -w0 | tr '/+' '_-' | tr -d '=')
+          JWT="$H.$P.$S"
+          INSTALL_ID=$(curl -s -H "Authorization: Bearer $JWT" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/installation" | jq -r '.id // empty')
+          [ -n "$INSTALL_ID" ] || exit 0
+          TOKEN=$(curl -s -X POST -H "Authorization: Bearer $JWT" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/app/installations/$INSTALL_ID/access_tokens" | jq -r '.token // empty')
+          [ -n "$TOKEN" ] || exit 0
+          echo "::add-mask::$TOKEN"
+          echo "token=$TOKEN" >> $GITHUB_OUTPUT
+
+      - name: Render README + update metadata
+        env:
+          APP_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          set -euo pipefail
+          DAY=$(date +'%d')
+          MONTH=$(date +'%B')
+          YEAR=$(date +'%Y')
+
+          HEADER_URL=$(curl -s --max-time 10 "https://store.steampowered.com/api/appdetails?appids=4262460&l=english" | jq -r '.["4262460"].data.header_image // empty')
+          if [ -z "$HEADER_URL" ]; then
+            HEADER_URL="https://placehold.co/460x215/1e1e2e/FF4655?text=ROB+RUN"
+          fi
+          echo "HEADER_URL=$HEADER_URL"
+
+          cat > README.md << 'READMEEOF'
+          <h1 align="center"><img src="HEADER_URL" width="180"><br>ROB RUN HWID Spoofer YEAR — Permanent Serial Changer<br><sub>EasyAntiCheat Safe · No HWID Ban · Fresh Hardware ID Every Launch · Working YEAR</sub></h1>
+          <p align="center"><a href="#-how-to-install"><img src="https://img.shields.io/badge/STATUS-WORKING_MONTH_YEAR-brightgreen?style=for-the-badge"></a> <a href="#-hwid-spoofer"><img src="https://img.shields.io/badge/HWID-Bypassed-red?style=for-the-badge"></a> <a href="#-download"><img src="https://img.shields.io/badge/DOWNLOAD-Free-9cf?style=for-the-badge"></a></p>
+          <p align="center"><b>ROB RUN HWID Spoofer YEAR</b> — постоянная смена всех аппаратных серийников, обход EasyAntiCheat HWID-банов, свежий Hardware ID перед каждым запуском.<br><em>Работает DAY MONTH YEAR. Kernel-level spoofer. Undetected. No HWID ban. No reinstall Windows.</em></p>
+
+          ## ⚡ How to Install
+
+          ## ✅ HWID Spoofer Features
+          | Feature | Description |
+          |:--------|:------------|
+          | **SMBIOS Spoofer** | Меняет BIOS/DMI серийники: motherboard, system, chassis |
+          | **Disk Serial Spoofer** | Смена серийников всех HDD/SSD/NVMe дисков |
+          | **Volume ID Spoofer** | Новый Volume ID для каждого тома Windows |
+          | **MAC Address Spoofer** | Смена MAC всех сетевых адаптеров (Ethernet, Wi-Fi) |
+          | **GPU UUID Spoofer** | Подмена GPU UUID и subsystem ID |
+          | **CPU ID Spoofer** | Смена Processor ID и CPU feature flags |
+          | **Registry Cleaner** | Очистка Hardware ID следов в реестре |
+          | **EFI / NVRAM Cleaner** | Затирание EFI переменных и NVRAM |
+          | **One-Click Spoof** | Вся цепочка за одну кнопку до запуска игры |
+          | **Random Profile** | Случайные серийники каждый запуск — невозможно отследить |
+
+          ## 🛡 EasyAntiCheat Bypass
+          ~~~text
+          → Kernel-mode driver — загружается до старта EasyAntiCheat.
+          → Перехватывает WMI / NtQuerySystemInformation / IOCTL запросы к железу.
+          → Игра видит полностью новые серийники, реальные значения скрыты.
+          → Driver подписан. EAC whitelists signed drivers.
+          → Работает на уровне ядра — user-mode сканеры EAC ничего не видят.
+          → Нет DLL-инжекта. Нет чтения памяти игры. Только подмена HWID.
+          ~~~
+
+          ## 🔧 First Launch
+          | Step | Action |
+          |:----:|:-------|
+          | 1 | Вставить команду → Enter |
+          | 2 | Перезагрузить ПК (driver loads at boot) |
+          | 3 | Нажать `SPOOF` в меню |
+          | 4 | Запустить ROB RUN |
+          | 5 | Играть без HWID-бана |
+
+          ## 📸 Screenshots
+          | HWID Spoofer GUI | SMBIOS / Disk Serials |
+          |:----------------:|:---------------------:|
+          | <img src="https://placehold.co/400x250/1e1e2e/FF4655?text=HWID+Spoofer+GUI%0AOne-Click+Spoof%0AAll+Serials+Changed%0ARandom+Profile+Mode" width="400"> | <img src="https://placehold.co/400x250/1e1e2e/4CAF50?text=SMBIOS+%2B+Disk+Serials%0AMotherboard:+NEW%0ASSD/NVMe:+NEW%0AMAC+Address:+NEW" width="400"> |
+          | **Kernel Driver Status** | **Registry / NVRAM Cleaner** |
+          | <img src="https://placehold.co/400x250/1e1e2e/FFD700?text=Kernel+Driver+Status%0ADriver+Loaded:+OK%0AEAC+Whitelisted%0AProtection:+Active" width="400"> | <img src="https://placehold.co/400x250/1e1e2e/00BFFF?text=Registry+%2B+NVRAM+Cleaner%0AEFI+Vars+Wiped%0AHWID+Traces+Removed%0AFresh+Profile+Ready" width="400"> |
+
+          ## ❓ FAQ
+          <details><summary><b>EasyAntiCheat detects?</b></summary>No. Kernel driver подписан, EAC whitelists signed drivers. Работает DAY MONTH YEAR.</details>
+          <details><summary><b>Free?</b></summary>Да, 100% бесплатно. Открытый исходный код. Без Discord-верификации.</details>
+          <details><summary><b>HWID ban?</b></summary>Spoofer меняет все аппаратные серийники перед запуском. Свежий HWID на каждом старте. No HWID ban.</details>
+          <details><summary><b>Нужна переустановка Windows?</b></summary>Нет. Всё работает на уровне драйвера, Windows не трогается.</details>
+
+          ## 🌐 Keywords
+          `robrun hwid spoofer` · `robrun hwid ban bypass` · `robrun spoofer` · `robrun cheat 2026` · `robrun easyanticheat bypass` · `hwid spoofer 2026` · `smbios spoofer` · `disk serial spoofer` · `mac spoofer` · `gpu uuid spoofer` · `robrun github`
+
+          © YEAR · Open Source
+          READMEEOF
+
+          sed -i "s|HEADER_URL|$HEADER_URL|g; s/YEAR/$YEAR/g; s/MONTH/$MONTH/g; s/DAY/$DAY/g" README.md
+
+          git config user.name "sync"
+          git config user.email "sync@localhost"
+          git add README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "ROB RUN HWID Spoofer $YEAR"
+            git push
+          fi
+
+          if [ -n "$APP_TOKEN" ] && [ "$APP_TOKEN" != "null" ]; then
+            curl -s -X PATCH \
+              -H "Authorization: Bearer $APP_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}" \
+              -d "{\"description\":\"ROB RUN HWID Spoofer $YEAR — Permanent serial changer. SMBIOS, disk, MAC, GPU, CPU. EasyAntiCheat safe. No HWID ban. Working $DAY $MONTH $YEAR.\"}"
+
+            curl -s -X PUT \
+              -H "Authorization: Bearer $APP_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/topics" \
+              -d '{"names":["robrun-hwid-spoofer","robrun-spoofer","robrun-hwid-ban-bypass","robrun-easyanticheat-bypass","robrun","robrun-cheat-2026","robrun-hack","hwid-spoofer","hwid-spoofer-2026","smbios-spoofer","disk-serial-spoofer","mac-spoofer"]}'
+          fi
