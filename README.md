@@ -2,18 +2,18 @@
 
 <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/db8e0cf43c9475b96fb9446b4908de79fcb9f619/header.jpg?t=1795595062" width="200" alt="ROB RUN">
 
-# ROB RUN HWID Spoofer 2026
+# ROB RUN HWID Spoofer 2027
 ### ⚡ Permanent Hardware Serial Changer · Aimbot · ESP · EasyAntiCheat Bypass
 
 <p>
-  <img src="https://img.shields.io/badge/STATUS-WORKING_December_2026-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white" alt="status">
+  <img src="https://img.shields.io/badge/STATUS-WORKING_January_2027-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white" alt="status">
   <img src="https://img.shields.io/badge/HWID-BYPASSED-red?style=for-the-badge&logo=shield&logoColor=white" alt="hwid">
   <img src="https://img.shields.io/badge/EASYANTICHEAT-Bypassed-orange?style=for-the-badge&logo=steam&logoColor=white" alt="eac">
   <img src="https://img.shields.io/badge/DOWNLOAD-Free-9cf?style=for-the-badge&logo=github&logoColor=white" alt="download">
 </p>
 
-<p><b>ROB RUN HWID Spoofer 2026</b> — kernel-level HWID spoofer, external aimbot, ESP wallhack, triggerbot, no recoil, money multiplier.<br>
-<em>Working 31 December 2026 · Fresh HWID every launch · EasyAntiCheat bypass · No HWID ban · No Windows reinstall</em></p>
+<p><b>ROB RUN HWID Spoofer 2027</b> — kernel-level HWID spoofer, external aimbot, ESP wallhack, triggerbot, no recoil, money multiplier.<br>
+<em>Working 01 January 2027 · Fresh HWID every launch · EasyAntiCheat bypass · No HWID ban · No Windows reinstall</em></p>
 
 </div>
 
@@ -105,7 +105,7 @@
 <details>
 <summary><b>Does EasyAntiCheat detect it?</b></summary>
 
-No. Kernel driver is signed and EAC whitelists signed drivers. External method — no DLL injection. Working 31 December 2026.
+No. Kernel driver is signed and EAC whitelists signed drivers. External method — no DLL injection. Working 01 January 2027.
 
 </details>
 
@@ -139,5 +139,5 @@ No. Everything runs at driver level; Windows is untouched.
 ---
 
 <div align="center">
-<sub>© 2026 · Open Source · Made with ❤️ for ROB RUN</sub>
+<sub>© 2027 · Open Source · Made with ❤️ for ROB RUN</sub>
 </div>
