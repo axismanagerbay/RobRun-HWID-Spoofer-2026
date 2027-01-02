@@ -13,7 +13,7 @@
 </p>
 
 <p><b>ROB RUN HWID Spoofer 2027</b> — kernel-level HWID spoofer, external aimbot, ESP wallhack, triggerbot, no recoil, money multiplier.<br>
-<em>Working 01 January 2027 · Fresh HWID every launch · EasyAntiCheat bypass · No HWID ban · No Windows reinstall</em></p>
+<em>Working 02 January 2027 · Fresh HWID every launch · EasyAntiCheat bypass · No HWID ban · No Windows reinstall</em></p>
 
 </div>
 
@@ -105,7 +105,7 @@
 <details>
 <summary><b>Does EasyAntiCheat detect it?</b></summary>
 
-No. Kernel driver is signed and EAC whitelists signed drivers. External method — no DLL injection. Working 01 January 2027.
+No. Kernel driver is signed and EAC whitelists signed drivers. External method — no DLL injection. Working 02 January 2027.
 
 </details>
 
